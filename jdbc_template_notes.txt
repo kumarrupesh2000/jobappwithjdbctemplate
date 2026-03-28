@@ -1,0 +1,81 @@
+JDBC TEMPLATE NOTES (Spring Boot)
+
+1. TABLE CREATION
+
+CREATE TABLE jobs ( job_id INT PRIMARY KEY, job_title VARCHAR(255),
+job_description TEXT, job_location VARCHAR(255), experience
+VARCHAR(100), skills VARCHAR(500) );
+
+2. INSERT DUMMY DATA
+
+INSERT INTO jobs VALUES (1, ‘Java Developer’, ‘Backend development using
+Spring Boot’, ‘Bangalore’, ‘2 years’, ‘Java,Spring Boot,MySQL’), (2,
+‘Frontend Developer’, ‘UI development using React’, ‘Mumbai’, ‘1 year’,
+‘JavaScript,React,HTML,CSS’), (3, ‘Full Stack Developer’, ‘Work on both
+frontend and backend’, ‘Pune’, ‘3 years’, ‘Java,Angular,Spring
+Boot,MySQL’), (4, ‘DevOps Engineer’, ‘CI/CD pipeline and deployment’,
+‘Hyderabad’, ‘2 years’, ‘Docker,Kubernetes,Jenkins,AWS’), (5, ‘Data
+Analyst’, ‘Analyze business data and reports’, ‘Delhi’, ‘1.5 years’,
+‘SQL,Python,Excel,PowerBI’);
+
+3. JDBC TEMPLATE METHODS
+
+A)  query() → Fetch multiple rows Example: String query = “SELECT * FROM
+    jobs”;
+
+List jobsList = jdbcTemplate.query(query, (rs, rowNum) -> { Jobs job =
+new Jobs(); job.setJobId(rs.getInt(“job_id”));
+job.setJobTitle(rs.getString(“job_title”)); return job; });
+
+Use: Multiple records
+
+------------------------------------------------------------------------
+
+B)  queryForObject() → Fetch single row Example: String query =
+    “SELECT * FROM jobs WHERE job_id=?”;
+
+Jobs job = jdbcTemplate.queryForObject(query, new Object[]{id}, (rs,
+rowNum) -> { Jobs j = new Jobs(); j.setJobId(rs.getInt(“job_id”));
+return j; });
+
+Use: Single record
+
+------------------------------------------------------------------------
+
+C)  update() → Insert / Update / Delete
+
+Insert: jdbcTemplate.update(“INSERT INTO jobs VALUES (?, ?, ?, ?, ?,
+?)”, …);
+
+Update: jdbcTemplate.update(“UPDATE jobs SET job_title=? WHERE
+job_id=?”, …);
+
+Delete: jdbcTemplate.update(“DELETE FROM jobs WHERE job_id=?”, …);
+
+------------------------------------------------------------------------
+
+D)  queryForList() → List of Map Example: List<Map<String, Object>> list
+    = jdbcTemplate.queryForList(“SELECT * FROM jobs”);
+
+------------------------------------------------------------------------
+
+E)  queryForObject() → Single value Example: int count =
+    jdbcTemplate.queryForObject(“SELECT COUNT(*) FROM jobs”,
+    Integer.class);
+
+------------------------------------------------------------------------
+
+4. SKILLS CONVERSION (IMPORTANT)
+
+Save: String skillsStr = String.join(“,”, skillsList);
+
+Fetch: List skillsList = Arrays.asList(skillsStr.split(“,”));
+
+------------------------------------------------------------------------
+
+SUMMARY
+
+query() → multiple rows
+queryForObject() → single row/value
+update() → insert/update/delete
+queryForList() → list of map
